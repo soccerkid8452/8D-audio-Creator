@@ -8,6 +8,7 @@ on:
     paths:
       - ".github/workflows/browser-visual.yml"
       - "browser-test/visual_check.py"
+      - "extracted/Web.data"
 
 permissions:
   contents: write
