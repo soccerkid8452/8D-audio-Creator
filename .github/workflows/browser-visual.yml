@@ -10,7 +10,7 @@ on:
       - "browser-test/visual_check.py"
 
 permissions:
-  contents: read
+  contents: write
   actions: write
 
 jobs:
@@ -35,3 +35,10 @@ jobs:
           path: browser-test/output/
           if-no-files-found: error
           retention-days: 7
+      - name: Commit screenshots temporarily for visual review
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add browser-test/output/
+          git commit -m "Temporary Chromium screenshots for rider visual review"
+          git push origin HEAD:${{ github.ref_name }}
