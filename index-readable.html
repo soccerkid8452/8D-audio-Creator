@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Shane's Wheelie Life</title>
+    <script>
+/* One-time starting balance for this hostable copy, including existing local saves. */
+(function () {
+  const flag = "soflo.startingCoins.applied.v2";
+  const marker = new Uint8Array([5, 99, 111, 105, 110, 115, 254]);
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open("/idbfs");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+  function getKeys(store) {
+    return new Promise((resolve, reject) => {
+      const request = store.getAllKeys();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+  function getValue(store, key) {
+    return new Promise((resolve, reject) => {
+      const request = store.get(key);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+  window.sofloGrantStartingCoins = async function () {
+    try {
+      if (localStorage.getItem(flag)) return;
+      // Unity can flush PlayerPrefs shortly after initialization.
+      for (let attempt = 0; attempt < 30; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 500));
+        const db = await openDb();
+        if (!db.objectStoreNames.contains("FILE_DATA")) { db.close(); continue; }
+        const all = await getKeys(db.transaction("FILE_DATA").objectStore("FILE_DATA"));
+        const key = all.find(value => String(value).endsWith("/PlayerPrefs"));
+        if (!key) { db.close(); continue; }
+        const save = await getValue(db.transaction("FILE_DATA").objectStore("FILE_DATA"), key);
+        const old = new Uint8Array(save.contents);
+        if (new TextDecoder().decode(old.subarray(0, 8)) !== "UnityPrf") {
+          db.close(); throw new Error("Unexpected Unity save format");
+        }
+        let offset = -1;
+        for (let i = 0; i <= old.length - marker.length - 4; i++) {
+          if (marker.every((byte, j) => old[i + j] === byte)) { offset = i + marker.length; break; }
+        }
+        let updated;
+        if (offset >= 0) updated = old.slice();
+        else {
+          updated = new Uint8Array(old.length + marker.length + 4);
+          updated.set(old);
+          updated.set(marker, old.length);
+          offset = old.length + marker.length;
+        }
+        new DataView(updated.buffer).setInt32(offset, 50, true);
+        save.contents = updated;
+        save.timestamp = new Date(Date.now() + 5000);
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction("FILE_DATA", "readwrite");
+          tx.objectStore("FILE_DATA").put(save, key);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+        localStorage.setItem(flag, "granted");
+        location.reload();
+        return;
+      }
+      console.warn("Starting coins skipped: Unity save not found.");
+    } catch (error) {
+      console.warn("Starting coins could not be applied:", error);
+    }
+  };
+})();
+
+</script>
+    <script>
+/* SOFLO_TOUCH_LAYOUT_START */
+function sofloWantsTouch(userAgent, appVersion, maxTouchPoints) {
+  var ua = typeof userAgent === "string" ? userAgent : "";
+  var app = typeof appVersion === "string" ? appVersion : "";
+  var blob = ua + " " + app;
+  if (/iPhone|iPad|iPod|Android|Mobi/i.test(blob))
+    return true;
+  var points = typeof maxTouchPoints === "number" ? maxTouchPoints : 0;
+  // iPadOS Safari's default desktop site says Macintosh. A Mac has no touch screen.
+  return /Macintosh/.test(blob) && points > 1;
+}
+
+function sofloNeedsHandheldHint(userAgent, appVersion, maxTouchPoints) {
+  if (!sofloWantsTouch(userAgent, appVersion, maxTouchPoints))
+    return false;
+  var ua = typeof userAgent === "string" ? userAgent : "";
+  var app = typeof appVersion === "string" ? appVersion : "";
+  // Unity's WebGL loader treats these words in appVersion or the user agent as a phone.
+  // An iPad that says Macintosh is missing every one of them.
+  return !/iPhone|iPad|iPod|Android|Mobile|Mobi/i.test(ua + " " + app);
+}
+
+function sofloClaimHandheld(nav) {
+  if (!nav)
+    return;
+  function claim(name) {
+    var current = "";
+    try {
+      current = String(nav[name] || "");
+    } catch (e) {
+      return;
+    }
+    if (/iPhone|iPad|iPod|Android|Mobile|Mobi/i.test(current))
+      return;
+    var marked = current + " iPad";
+    var desc = { configurable: true, get: function () { return marked; } };
+    try {
+      Object.defineProperty(nav, name, desc);
+      if (String(nav[name] || "") === marked)
+        return;
+    } catch (e1) {}
+    try {
+      var proto = Object.getPrototypeOf(nav);
+      if (proto)
+        Object.defineProperty(proto, name, desc);
+    } catch (e2) {}
+  }
+  claim("appVersion");
+  claim("userAgent");
+}
+/* SOFLO_TOUCH_LAYOUT_END */
+      // The game is laid out for a sideways screen, like the phone and tablet apps, which only
+      // run in landscape. On a phone or tablet the canvas fills the screen, and held upright a
+      // card asks for the screen to be turned instead of showing the game squashed into a tall strip.
+      // Unity reads the user agent when its loader starts. An iPad's default Safari site says
+      // Macintosh, so the player would skip the touch controls. The decision above uses the real
+      // strings. The hint below runs only for that iPad, and only after the decision.
+      (function () {
+        var ua = navigator.userAgent || "";
+        var app = navigator.appVersion || "";
+        var points = navigator.maxTouchPoints || 0;
+        var touch = sofloWantsTouch(ua, app, points);
+        var ios = /iPhone|iPad|iPod/i.test(ua + " " + app) || (/Macintosh/.test(ua + " " + app) && points > 1);
+        var root = document.documentElement;
+        if (touch) {
+          root.className += " mobile";
+          var meta = document.createElement("meta");
+          meta.name = "viewport";
+          meta.content = "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no";
+          document.head.appendChild(meta);
+        }
+        if (ios)
+          root.className += " ios";
+        if (sofloNeedsHandheldHint(ua, app, points))
+          sofloClaimHandheld(navigator);
+      })();
+    </script>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: #100926;
+        color: #fff6e6;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #unity-container {
+        position: relative;
+      }
+
+      #unity-canvas {
+        display: block;
+        background: #100926;
+        outline: none;
+      }
+
+      html:not(.mobile) #unity-canvas {
+        width: 960px;
+        height: 600px;
+      }
+
+      html.mobile, html.mobile body {
+        overflow: hidden;
+        overscroll-behavior: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html.mobile #unity-container {
+        position: fixed;
+        inset: 0;
+      }
+
+      html.mobile #unity-canvas {
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+
+      #unity-loading {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: min(60%, 320px);
+        text-align: center;
+      }
+
+      #unity-loading-title {
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        margin-bottom: 14px;
+      }
+
+      #unity-progress {
+        height: 10px;
+        border-radius: 5px;
+        background: #22144a;
+        overflow: hidden;
+      }
+
+      #unity-progress-full {
+        width: 0;
+        height: 100%;
+        background: linear-gradient(90deg, #ff2e88, #28e6ff);
+      }
+
+      #unity-warning {
+        position: absolute;
+        left: 50%;
+        top: 5%;
+        transform: translate(-50%);
+        width: min(90%, 600px);
+        display: none;
+        z-index: 2;
+      }
+
+      #unity-warning div {
+        padding: 10px;
+        margin-bottom: 6px;
+        border-radius: 6px;
+      }
+
+      #unity-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 38px;
+      }
+
+      html.mobile #unity-footer {
+        display: flex;
+      }
+      #delete-game-data { font: inherit; color: #fff; background: #67203a; border: 1px solid #f17296; border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+      #delete-game-data:disabled { opacity: .5; cursor: not-allowed; }
+      #delete-data-dialog { max-width: 420px; padding: 24px; border: 1px solid #f17296; border-radius: 12px; background: #211332; color: #fff; font: 16px/1.45 system-ui, sans-serif; }
+      #delete-data-dialog::backdrop { background: rgba(0,0,0,.75); }
+      #delete-data-dialog button { padding: 9px 15px; margin: 4px 8px 0 0; border-radius: 7px; cursor: pointer; font: inherit; }
+      #confirm-delete-data { background: #b12d4c; color: white; border: 1px solid #ef6e8f; }
+      #cancel-delete-data { background: #382549; color: white; border: 1px solid #7a6b8a; }
+      #delete-data-error { color: #ffd17b; }
+
+      #unity-fullscreen-button {
+        font: inherit;
+        color: inherit;
+        background: #22144a;
+        border: 1px solid #46247c;
+        border-radius: 6px;
+        padding: 4px 12px;
+        cursor: pointer;
+      }
+
+      #rotate {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 24px;
+        box-sizing: border-box;
+        text-align: center;
+        background: radial-gradient(circle at 50% 35%, #46247c 0%, #22144a 45%, #100926 100%);
+      }
+
+      @media (orientation: portrait) {
+        html.mobile #rotate {
+          display: flex;
+        }
+      }
+
+      #rotate-phone {
+        width: 70px;
+        height: 120px;
+        border: 5px solid #fff6e6;
+        border-radius: 14px;
+        box-sizing: border-box;
+        position: relative;
+        animation: turn 2.4s ease-in-out infinite;
+      }
+
+      #rotate-phone::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 6px;
+        width: 14px;
+        height: 14px;
+        margin-left: -7px;
+        border-radius: 50%;
+        background: #ff2e88;
+      }
+
+      @keyframes turn {
+        0%, 20% { transform: rotate(0deg); }
+        50%, 80% { transform: rotate(-90deg); }
+        100% { transform: rotate(0deg); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #rotate-phone {
+          animation: none;
+          transform: rotate(-90deg);
+        }
+      }
+
+      #rotate h1 {
+        margin: 8px 0 0;
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
+
+      #rotate p {
+        margin: 0;
+        max-width: 300px;
+        font-size: 16px;
+        line-height: 1.4;
+        color: #ccbcff;
+      }
+
+      #rotate-fullscreen {
+        display: none;
+        margin-top: 6px;
+        font: inherit;
+        font-size: 17px;
+        font-weight: 700;
+        color: #100926;
+        background: #28e6ff;
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 26px;
+      }
+
+      #rotate-fullscreen.available {
+        display: block;
+      }
+
+      html.ios #rotate-lock-tip {
+        display: block;
+      }
+
+      #rotate-lock-tip {
+        display: none;
+      }
+
+      html.host-locked #unity-container,
+      html.host-locked #rotate {
+        display: none !important;
+      }
+
+      #host-lock[hidden] {
+        display: none !important;
+      }
+
+      #host-lock {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 24px;
+        box-sizing: border-box;
+        text-align: center;
+        background: radial-gradient(circle at 50% 35%, #46247c 0%, #22144a 45%, #100926 100%);
+      }
+
+      #host-lock h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: #fff6e6;
+      }
+
+      #host-lock p {
+        margin: 0;
+        max-width: 340px;
+        font-size: 17px;
+        line-height: 1.4;
+        color: #ccbcff;
+      }
+
+      #host-lock a {
+        display: inline-block;
+        margin-top: 8px;
+        font-size: 17px;
+        font-weight: 700;
+        color: #100926;
+        background: #28e6ff;
+        text-decoration: none;
+        border-radius: 999px;
+        padding: 12px 26px;
+      }
+
+      #host-lock a:focus-visible {
+        outline: 3px solid #ff2e88;
+        outline-offset: 3px;
+      }
+    </style>
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+  </head>
+  <body>
+
+
+
+
+
+<script>
+async function seedStandaloneCoins(forceReset = false) {
+  const flag = 'soflo.standalone.coins.v1';
+  try {
+    // Check every load: older versions may have granted excess coins.
+
+    function md5(text) {
+      const bytes = new TextEncoder().encode(text), n = ((bytes.length + 9 + 63) >> 6) << 6;
+      const input = new Uint8Array(n); input.set(bytes); input[bytes.length] = 128;
+      const view = new DataView(input.buffer); view.setUint32(n - 8, bytes.length * 8, true); view.setUint32(n - 4, Math.floor(bytes.length / 0x20000000), true);
+      let a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476;
+      const shifts=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];
+      for(let base=0;base<n;base+=64){let a=a0,b=b0,c=c0,d=d0;
+        for(let i=0;i<64;i++){let f,g;if(i<16){f=(b&c)|(~b&d);g=i}else if(i<32){f=(d&b)|(~d&c);g=(5*i+1)%16}else if(i<48){f=b^c^d;g=(3*i+5)%16}else{f=c^(b|~d);g=(7*i)%16}
+          let temp=d;d=c;c=b;let v=(a+f+((Math.abs(Math.sin(i+1))*4294967296)>>>0)+view.getUint32(base+g*4,true))>>>0;let s=shifts[(i>>4)*4+(i%4)];b=(b+((v<<s)|(v>>>(32-s))))>>>0;a=temp;
+        }a0=(a0+a)>>>0;b0=(b0+b)>>>0;c0=(c0+c)>>>0;d0=(d0+d)>>>0;
+      }
+      return [a0,b0,c0,d0].map(v=>[0,8,16,24].map(s=>((v>>>s)&255).toString(16).padStart(2,'0')).join('')).join('');
+    }
+    const request = indexedDB.open('/idbfs', 21);
+    const db = await new Promise((resolve,reject)=>{
+      request.onupgradeneeded=()=>{let d=request.result;if(!d.objectStoreNames.contains('FILE_DATA')){let s=d.createObjectStore('FILE_DATA');s.createIndex('timestamp','timestamp',{unique:false});}};
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const dirUrl=location.href.split(/[?#]/)[0].replace(/\/[^/]*$/, '');
+    const dir='/idbfs/'+md5(dirUrl), key=dir+'/PlayerPrefs';
+    let existing=await new Promise((resolve,reject)=>{let q=db.transaction('FILE_DATA').objectStore('FILE_DATA').get(key);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
+    let old=existing?new Uint8Array(existing.contents):new Uint8Array([85,110,105,116,121,80,114,102,0,0,1,0,0,0,16,0]);
+    if(new TextDecoder().decode(old.subarray(0,8))!=='UnityPrf')throw Error('Unexpected Unity save format');
+    const marker=[5,99,111,105,110,115,254];let offset=-1;
+    for(let i=0;i<=old.length-marker.length-4;i++)if(marker.every((v,j)=>old[i+j]===v)){offset=i+marker.length;break}
+    // Existing balances up to and including 60,000 are preserved.
+    if (existing && offset>=0 && !forceReset && new DataView(old.buffer,old.byteOffset,old.byteLength).getInt32(offset,true)<=60000) { db.close(); localStorage.setItem(flag,'granted'); return; }
+    let updated;if(offset>=0)updated=old.slice();else{updated=new Uint8Array(old.length+marker.length+4);updated.set(old);updated.set(marker,old.length);offset=old.length+marker.length}
+    new DataView(updated.buffer).setInt32(offset,50,true);
+    let now=new Date();let obj=existing||{mode:33206};obj.contents=updated;obj.timestamp=now;
+    await new Promise((resolve,reject)=>{let t=db.transaction('FILE_DATA','readwrite'),s=t.objectStore('FILE_DATA');s.put({timestamp:now,mode:16877},dir);s.put(obj,key);t.oncomplete=resolve;t.onerror=()=>reject(t.error)});
+    db.close(); localStorage.setItem(flag,'granted');
+  } catch(e) { console.warn('Starting balance could not be applied:', e); }
+}
+
+// Readable HTML: Unity build files are stored separately in Build/ and extracted/.
+async function loadEmbeddedGame() {
+  return {
+    loader: 'Build/Web.loader.js',
+    framework: 'Build/Web.framework.js',
+    data: 'extracted/Web.data',
+    wasm: 'extracted/Web.wasm'
+  };
+}
+
+</script>
+    <div id="unity-container">
+      <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
+      <div id="unity-loading">
+        <div id="unity-loading-title">Shane&#39;s Wheelie Life<br><small style="font-size:12px;letter-spacing:.02em;color:#f9b5d6">Christmas update</small></div>
+        <div id="unity-progress"><div id="unity-progress-full"></div></div>
+      </div>
+      <div id="unity-warning"></div>
+      <div id="unity-footer">
+        <button id="delete-game-data" type="button" disabled>Delete ALL data</button>
+        <button id="unity-fullscreen-button" type="button">Full screen</button>
+      </div>
+      <dialog id="delete-data-dialog" aria-labelledby="delete-data-heading">
+        <h2 id="delete-data-heading">Delete all game data?</h2>
+        <p>This permanently deletes this game’s local progress, purchases, unlocks, scores, settings, and coins on this browser. It cannot be undone. Close other tabs with the game first.</p>
+        <p>The game will restart with a new save and 50 coins.</p>
+        <p id="delete-data-error" role="alert" hidden></p>
+        <button id="cancel-delete-data" type="button">Cancel</button>
+        <button id="confirm-delete-data" type="button">Yes, delete everything</button>
+      </dialog>
+    </div>
+    <div id="rotate" role="dialog" aria-live="polite" aria-labelledby="rotate-title">
+      <div id="rotate-phone" aria-hidden="true"></div>
+      <h1 id="rotate-title">Turn your screen sideways</h1>
+      <p>The game plays in landscape.</p>
+      <p id="rotate-lock-tip">If the screen doesn't turn, switch off Portrait Orientation Lock in Control Center.</p>
+      <button id="rotate-fullscreen" type="button">Play full screen</button>
+    </div>
+    <div id="host-lock" role="dialog" aria-labelledby="host-lock-title" hidden>
+      <h1 id="host-lock-title">Play at soflogames.com</h1>
+      <p>This game is only on soflogames.com. Come play there.</p>
+      <a href="https://soflogames.com">Play at soflogames.com</a>
+    </div>
+    <script>
+/* SOFLO_HOST_LOCK_START */
+function sofloNormalizeHost(hostname) {
+  if (typeof hostname !== "string")
+    return "";
+  var host = hostname.replace(/^\s+|\s+$/g, "").toLowerCase();
+  if (host.length && host.charAt(host.length - 1) === ".")
+    host = host.slice(0, -1);
+  return host;
+}
+
+function sofloIsAllowedHost(hostname) {
+  var host = sofloNormalizeHost(hostname);
+  if (!host)
+    return false;
+  if (host === "soflogames.com" || host === "www.soflogames.com")
+    return true;
+  if (host === "localhost" || host === "127.0.0.1")
+    return true;
+  var suffix = ".vercel.app";
+  // One label only, so a dotted name cannot pretend to be a Vercel host.
+  if (host.startsWith("soflo-wheelie-life") && host.endsWith(suffix) && host.indexOf(".") === host.length - suffix.length)
+    return true;
+  return false;
+}
+
+// readTop returns the top-level page's hostname. It throws when that page is
+// cross-origin. A throw is not allowed unless document.referrer is an allowed host.
+function sofloTrustedHost(readTop, referrer) {
+  try {
+    var topHost = readTop();
+    return typeof topHost === "string" ? topHost : "";
+  } catch (e) {
+    try {
+      if (typeof referrer === "string" && referrer)
+        return new URL(referrer).hostname;
+    } catch (e2) {}
+    return "";
+  }
+}
+/* SOFLO_HOST_LOCK_END */
+
+      function sofloShowPageLock() {
+        if (document.documentElement.className.indexOf("host-locked") < 0)
+          document.documentElement.className += " host-locked";
+        var lock = document.getElementById("host-lock");
+        if (lock)
+          lock.hidden = false;
+      }
+
+      // This portable copy can be hosted on a different domain.
+      if (false) {
+        sofloShowPageLock();
+      } else {
+        var canvas = document.querySelector("#unity-canvas");
+        var loading = document.querySelector("#unity-loading");
+        var progressFull = document.querySelector("#unity-progress-full");
+        var warning = document.querySelector("#unity-warning");
+        var rotateFullscreen = document.querySelector("#rotate-fullscreen");
+
+        function unityShowBanner(msg, type) {
+          function updateBannerVisibility() {
+            warning.style.display = warning.children.length ? "block" : "none";
+          }
+          var div = document.createElement("div");
+          div.innerHTML = msg;
+          warning.appendChild(div);
+          if (type == "error") div.style = "background: red; padding: 10px;";
+          else {
+            if (type == "warning") div.style = "background: #ffcc00; color: #100926; padding: 10px;";
+            setTimeout(function () {
+              warning.removeChild(div);
+              updateBannerVisibility();
+            }, 5000);
+          }
+          updateBannerVisibility();
+        }
+
+        // Where the browser can lock the screen sideways (Android Chrome, once full screen),
+        // one tap goes full screen and turns the game without waiting for the device to turn.
+        var canLock = !!(document.documentElement.requestFullscreen && screen.orientation && screen.orientation.lock)
+          && !/\bios\b/.test(document.documentElement.className);
+        if (canLock && /\bmobile\b/.test(document.documentElement.className)) {
+          rotateFullscreen.classList.add("available");
+          rotateFullscreen.addEventListener("click", function () {
+            document.documentElement.requestFullscreen({ navigationUI: "hide" })
+              .then(function () { return screen.orientation.lock("landscape"); })
+              .catch(function () {});
+          });
+        }
+
+        seedStandaloneCoins().then(loadEmbeddedGame).then(function (embedded) {
+        var loaderUrl = embedded.loader;
+        var config = {
+          arguments: [],
+          dataUrl: embedded.data,
+          frameworkUrl: embedded.framework,
+          codeUrl: embedded.wasm,
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "SoFlo",
+          productName: "Soflo Wheelie Life",
+          productVersion: "1.0",
+          showBanner: unityShowBanner,
+        };
+
+        var script = document.createElement("script");
+        script.src = loaderUrl;
+        script.onload = function () {
+          createUnityInstance(canvas, config, function (progress) {
+            progressFull.style.width = 100 * progress + "%";
+          }).then(function (unityInstance) {
+            window.shaneGameInstance = unityInstance;
+            document.getElementById("delete-game-data").disabled = false;
+            loading.style.display = "none";
+            try {
+              window.va && window.va('event', { name: 'game_loaded' });
+            } catch (e) {}
+            document.querySelector("#unity-fullscreen-button").onclick = function () {
+              unityInstance.SetFullscreen(1);
+            };
+          }).catch(function (message) {
+            alert(message);
+          });
+        };
+        document.body.appendChild(script);
+        }).catch(function (error) {
+          console.error("Embedded game could not start:", error);
+          loading.textContent = "Game could not start: " + error.message;
+        });
+      }
+    </script>
+
+
+<script>
+/* Hold Escape to leave fullscreen when the browser permits Escape keyboard lock.
+   Browsers can always reserve Escape as an emergency exit. */
+(function () {
+  let holdTimer = null;
+  const clearHold = () => { if (holdTimer !== null) clearTimeout(holdTimer); holdTimer = null; };
+  document.addEventListener('fullscreenchange', async () => {
+    clearHold();
+    if (document.fullscreenElement) {
+      try { if (navigator.keyboard && navigator.keyboard.lock) await navigator.keyboard.lock(['Escape']); }
+      catch (error) { console.warn('Escape keyboard lock unavailable; browser fullscreen behavior applies.', error); }
+    } else {
+      try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch (_) {}
+    }
+  });
+  window.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !event.isTrusted || !document.fullscreenElement || holdTimer !== null) return;
+    holdTimer = setTimeout(() => {
+      holdTimer = null;
+      if (document.fullscreenElement) document.exitFullscreen().catch(error => console.warn('Could not exit fullscreen:', error));
+    }, 1000);
+  }, true);
+  window.addEventListener('keyup', event => { if (event.key === 'Escape') clearHold(); }, true);
+  window.addEventListener('blur', clearHold);
+})();
+</script>
+<script>
+(function () {
+  const button = document.getElementById('delete-game-data');
+  const dialog = document.getElementById('delete-data-dialog');
+  const cancel = document.getElementById('cancel-delete-data');
+  const confirmDelete = document.getElementById('confirm-delete-data');
+  const error = document.getElementById('delete-data-error');
+  button.addEventListener('click', () => { error.hidden=true; dialog.showModal(); });
+  cancel.addEventListener('click', () => dialog.close());
+    function md5(text) {
+      const bytes = new TextEncoder().encode(text), n = ((bytes.length + 9 + 63) >> 6) << 6;
+      const input = new Uint8Array(n); input.set(bytes); input[bytes.length] = 128;
+      const view = new DataView(input.buffer); view.setUint32(n - 8, bytes.length * 8, true); view.setUint32(n - 4, Math.floor(bytes.length / 0x20000000), true);
+      let a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476;
+      const shifts=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];
+      for(let base=0;base<n;base+=64){let a=a0,b=b0,c=c0,d=d0;
+        for(let i=0;i<64;i++){let f,g;if(i<16){f=(b&c)|(~b&d);g=i}else if(i<32){f=(d&b)|(~d&c);g=(5*i+1)%16}else if(i<48){f=b^c^d;g=(3*i+5)%16}else{f=c^(b|~d);g=(7*i)%16}
+          let temp=d;d=c;c=b;let v=(a+f+((Math.abs(Math.sin(i+1))*4294967296)>>>0)+view.getUint32(base+g*4,true))>>>0;let s=shifts[(i>>4)*4+(i%4)];b=(b+((v<<s)|(v>>>(32-s))))>>>0;a=temp;
+        }a0=(a0+a)>>>0;b0=(b0+b)>>>0;c0=(c0+c)>>>0;d0=(d0+d)>>>0;
+      }
+      return [a0,b0,c0,d0].map(v=>[0,8,16,24].map(s=>((v>>>s)&255).toString(16).padStart(2,'0')).join('')).join('');
+    }
+  async function removeCurrentSave() {
+    const dirUrl = location.href.split(/[?#]/)[0].replace(/\/[^/]*$/, '');
+    const dir = '/idbfs/' + md5(dirUrl);
+    const request = indexedDB.open('/idbfs', 21);
+    const db = await new Promise((resolve,reject) => {
+      request.onupgradeneeded=()=>{const d=request.result;if(!d.objectStoreNames.contains('FILE_DATA')){const store=d.createObjectStore('FILE_DATA');store.createIndex('timestamp','timestamp',{unique:false});}};
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+      request.onblocked=()=>reject(new Error('Another game tab is using the save. Close it and try again.'));
+    });
+    try {
+      await new Promise((resolve,reject) => {
+        const tx=db.transaction('FILE_DATA','readwrite'), store=tx.objectStore('FILE_DATA');
+        const cursor=store.openCursor();
+        cursor.onsuccess=()=>{const c=cursor.result;if(!c)return;if(typeof c.key==='string'&&(c.key===dir||c.key.startsWith(dir+'/')))c.delete();c.continue();};
+        cursor.onerror=()=>reject(cursor.error);
+        tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||new Error('Save deletion was aborted.'));tx.onerror=()=>reject(tx.error);
+      });
+    } finally { db.close(); }
+    const prefixes=['soflo.','shane.admin.xpTrial.'];
+    for (let i=localStorage.length-1;i>=0;i--) { const key=localStorage.key(i); if (key && prefixes.some(prefix=>key.startsWith(prefix))) localStorage.removeItem(key); }
+  }
+  confirmDelete.addEventListener('click', async () => {
+    confirmDelete.disabled=true;cancel.disabled=true;error.hidden=true;
+    try {
+      const instance=window.shaneGameInstance;
+      if (!instance || typeof instance.Quit !== 'function') throw new Error('The game is not ready to close. Please reload and try again.');
+      await instance.Quit();
+      await removeCurrentSave();
+      location.reload();
+    } catch (err) {
+      error.textContent='Could not delete game data: '+(err && err.message ? err.message : String(err));error.hidden=false;
+      confirmDelete.disabled=false;cancel.disabled=false;
+    }
+  });
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a2fc006964b4aa',t:'MTc5NzMxMTg3Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a2fc006964b4aa',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
