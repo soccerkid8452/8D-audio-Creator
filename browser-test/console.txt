@@ -1,0 +1,267 @@
+Navigating to https://soccerkid8452.github.io/SHANES-GAME/
+Waiting 10s (10s)...
+CONSOLE: [log] [UnityCache] 'https://soccerkid8452.github.io/SHANES-GAME/extracted/Web.data' successfully downloaded and stored in the browser cache
+CONSOLE: [log] [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+CONSOLE: [log]     "memorysetup-bucket-allocator-granularity=16"
+
+CONSOLE: [log]     "memorysetup-bucket-allocator-bucket-count=8"
+
+CONSOLE: [log]     "memorysetup-bucket-allocator-block-size=4194304"
+
+CONSOLE: [log]     "memorysetup-bucket-allocator-block-count=1"
+
+CONSOLE: [log]     "memorysetup-main-allocator-block-size=16777216"
+
+CONSOLE: [log]     "memorysetup-thread-allocator-block-size=16777216"
+
+CONSOLE: [log]     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+CONSOLE: [log]     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+CONSOLE: [log]     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+CONSOLE: [log]     "memorysetup-cache-allocator-block-size=4194304"
+
+CONSOLE: [log]     "memorysetup-typetree-allocator-block-size=2097152"
+
+CONSOLE: [log]     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+CONSOLE: [log]     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+CONSOLE: [log]     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+CONSOLE: [log]     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+CONSOLE: [log]     "memorysetup-profiler-allocator-block-size=16777216"
+
+CONSOLE: [log]     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+CONSOLE: [log]     "memorysetup-temp-allocator-size-main=4194304"
+
+CONSOLE: [log]     "memorysetup-job-temp-allocator-block-size=2097152"
+
+CONSOLE: [log]     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+CONSOLE: [log]     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+CONSOLE: [log]     "memorysetup-temp-allocator-size-background-worker=32768"
+
+CONSOLE: [log]     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+CONSOLE: [log]     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+CONSOLE: [log]     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+CONSOLE: [log]     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+CONSOLE: [log] CodeReloadManager initialized
+
+CONSOLE: [log] Input System module state changed to: Initialized.
+
+CONSOLE: [log] [Physics::Module] Initialized fallback backend.
+
+CONSOLE: [log] [Physics::Module] Id: 0xdecafbad
+
+CONSOLE: [log] Loading player data from data.unity3d
+
+CONSOLE: [log] Initialize engine version: 6000.6.0f1 (f7f8ed4d1e24)
+
+CONSOLE: [log] [EntityIdStore] init: page-table path, blockCount=1048576, entitiesPerBlock=256, top-level=8388608 bytes, sizeof(Block)=4128 (lazily allocated per committed block)
+
+CONSOLE: [log] [Subsystems] Discovering subsystems at path UnitySubsystems
+
+CONSOLE: [log] Creating WebGL 2.0 context.
+CONSOLE: [log] Renderer: WebKit WebGL
+
+CONSOLE: [log] Vendor:   WebKit
+
+CONSOLE: [log] Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+CONSOLE: [log] GLES:     3
+
+CONSOLE: [log]  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+CONSOLE: [log] mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+CONSOLE: [log] OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+CONSOLE: [log] [Physics::Module] Selected backend.
+
+CONSOLE: [log] [Physics::Module] Name: PhysX
+
+CONSOLE: [log] [Physics::Module] Id: 0xf2b8ea05
+
+CONSOLE: [log] [Physics::Module] SDK Version: 4.1.2
+
+CONSOLE: [log] [Physics::Module] Integration Version: 1.0.0
+
+CONSOLE: [log] [Physics::Module] Threading Mode: Single-Threaded
+
+CONSOLE: [warning] <b>[App UI]</b> Unable to find an AppUISettings instance, creating a default one...
+
+CONSOLE: [log] Input Manager initialize...
+
+CONSOLE: [log] Input System initialize...
+
+CONSOLE: [log] UnloadTime: 1.600000 ms
+
+CONSOLE: [warning] Manual synchronization of Unity Application.persistentDataPath via JS_FileSystem_Sync() is deprecated and will be later removed in a future Unity version. The persistent data directory will be automatically synchronized instead on file modification. Pass config.autoSyncPersistentDataPath = true; to configuration in createUnityInstance() to opt in to the new behavior.
+CONSOLE: [warning] [.WebGL-0x26ec009dbe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+CONSOLE: [warning] [.WebGL-0x26ec009dbe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+CONSOLE: [warning] [.WebGL-0x26ec009dbe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+CONSOLE: [warning] [.WebGL-0x26ec009dbe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+CONSOLE: [warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+CONSOLE: [warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+CONSOLE: [warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+CONSOLE: [warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+CONSOLE: [warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+CONSOLE: [warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+CONSOLE: [warning] Shader 'Hidden/Universal Render Pipeline/Edge Adaptive Spatial Upsampling' is not supported or has been stripped from the build (in 'Blit FSR Upscaling'). PostProcessing render passes will not execute.
+
+CONSOLE: [warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+CONSOLE: [warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+CONSOLE: [warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+CONSOLE: [warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+CONSOLE: [warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+CONSOLE: [warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+CONSOLE: [log] Audio context resumed after 7.205 seconds.
+Screenshot saved: browser-test/screenshot-10s.png
+DOM @10s: {
+  "title": "Shane's Wheelie Life",
+  "url": "https://soccerkid8452.github.io/SHANES-GAME/",
+  "loadingText": "\n        Shane's Wheelie LifeChristmas update\n        \n      ",
+  "loadingDisplay": "none",
+  "progressWidth": "100%",
+  "canvasSize": {
+    "w": 960,
+    "h": 600,
+    "cw": 960,
+    "ch": 600
+  },
+  "warningText": "",
+  "bodyText": "Delete ALL data\nFull screen",
+  "htmlClass": "",
+  "hasCreateUnityInstance": "function",
+  "hasShaneInstance": "object",
+  "webgl": true,
+  "wasm": "object"
+}
+Waiting 30s (40s)...
+Screenshot saved: browser-test/screenshot-40s.png
+DOM @40s: {
+  "title": "Shane's Wheelie Life",
+  "url": "https://soccerkid8452.github.io/SHANES-GAME/",
+  "loadingText": "\n        Shane's Wheelie LifeChristmas update\n        \n      ",
+  "loadingDisplay": "none",
+  "progressWidth": "100%",
+  "canvasSize": {
+    "w": 960,
+    "h": 600,
+    "cw": 960,
+    "ch": 600
+  },
+  "warningText": "",
+  "bodyText": "Delete ALL data\nFull screen",
+  "htmlClass": "",
+  "hasCreateUnityInstance": "function",
+  "hasShaneInstance": "object",
+  "webgl": true,
+  "wasm": "object"
+}
+Waiting 60s (100s)...
+Screenshot saved: browser-test/screenshot-100s.png
+DOM @100s: {
+  "title": "Shane's Wheelie Life",
+  "url": "https://soccerkid8452.github.io/SHANES-GAME/",
+  "loadingText": "\n        Shane's Wheelie LifeChristmas update\n        \n      ",
+  "loadingDisplay": "none",
+  "progressWidth": "100%",
+  "canvasSize": {
+    "w": 960,
+    "h": 600,
+    "cw": 960,
+    "ch": 600
+  },
+  "warningText": "",
+  "bodyText": "Delete ALL data\nFull screen",
+  "htmlClass": "",
+  "hasCreateUnityInstance": "function",
+  "hasShaneInstance": "object",
+  "webgl": true,
+  "wasm": "object"
+}
+=== SUMMARY ===
+{
+  "url": "https://soccerkid8452.github.io/SHANES-GAME/",
+  "console": [
+    "[log] [UnityCache] 'https://soccerkid8452.github.io/SHANES-GAME/extracted/Web.data' successfully downloaded and stored in the browser cache",
+    "[log] [UnityMemory] Configuration Parameters - Can be set up in boot.config\n",
+    "[log]     \"memorysetup-bucket-allocator-granularity=16\"\n",
+    "[log]     \"memorysetup-bucket-allocator-bucket-count=8\"\n",
+    "[log]     \"memorysetup-bucket-allocator-block-size=4194304\"\n",
+    "[log]     \"memorysetup-bucket-allocator-block-count=1\"\n",
+    "[log]     \"memorysetup-main-allocator-block-size=16777216\"\n",
+    "[log]     \"memorysetup-thread-allocator-block-size=16777216\"\n",
+    "[log]     \"memorysetup-main-allocator-mimalloc-enabled=1\"\n",
+    "[log]     \"memorysetup-gfx-main-allocator-block-size=16777216\"\n",
+    "[log]     \"memorysetup-gfx-thread-allocator-block-size=16777216\"\n",
+    "[log]     \"memorysetup-cache-allocator-block-size=4194304\"\n",
+    "[log]     \"memorysetup-typetree-allocator-block-size=2097152\"\n",
+    "[log]     \"memorysetup-profiler-bucket-allocator-granularity=16\"\n",
+    "[log]     \"memorysetup-profiler-bucket-allocator-bucket-count=8\"\n",
+    "[log]     \"memorysetup-profiler-bucket-allocator-block-size=4194304\"\n",
+    "[log]     \"memorysetup-profiler-bucket-allocator-block-count=1\"\n",
+    "[log]     \"memorysetup-profiler-allocator-block-size=16777216\"\n",
+    "[log]     \"memorysetup-profiler-editor-allocator-block-size=1048576\"\n",
+    "[log]     \"memorysetup-temp-allocator-size-main=4194304\"\n",
+    "[log]     \"memorysetup-job-temp-allocator-block-size=2097152\"\n",
+    "[log]     \"memorysetup-job-temp-allocator-block-size-background=1048576\"\n",
+    "[log]     \"memorysetup-job-temp-allocator-reduction-small-platforms=262144\"\n",
+    "[log]     \"memorysetup-temp-allocator-size-background-worker=32768\"\n",
+    "[log]     \"memorysetup-allocator-temp-initial-block-size-main=262144\"\n",
+    "[log]     \"memorysetup-allocator-temp-initial-block-size-worker=262144\"\n",
+    "[log]     \"memorysetup-temp-allocator-size-audio-worker=65536\"\n",
+    "[log]     \"memorysetup-remapper-allocator-initial-capacity=32768\"\n",
+    "[log] CodeReloadManager initialized\n",
+    "[log] Input System module state changed to: Initialized.\n",
+    "[log] [Physics::Module] Initialized fallback backend.\n",
+    "[log] [Physics::Module] Id: 0xdecafbad\n",
+    "[log] Loading player data from data.unity3d\n",
+    "[log] Initialize engine version: 6000.6.0f1 (f7f8ed4d1e24)\n",
+    "[log] [EntityIdStore] init: page-table path, blockCount=1048576, entitiesPerBlock=256, top-level=8388608 bytes, sizeof(Block)=4128 (lazily allocated per committed block)\n",
+    "[log] [Subsystems] Discovering subsystems at path UnitySubsystems\n",
+    "[log] Creating WebGL 2.0 context.",
+    "[log] Renderer: WebKit WebGL\n",
+    "[log] Vendor:   WebKit\n",
+    "[log] Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))\n",
+    "[log] GLES:     3\n",
+    "[log]  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co\n",
+    "[log] mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode\n",
+    "[log] OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1\n",
+    "[log] [Physics::Module] Selected backend.\n",
+    "[log] [Physics::Module] Name: PhysX\n",
+    "[log] [Physics::Module] Id: 0xf2b8ea05\n",
+    "[log] [Physics::Module] SDK Version: 4.1.2\n",
+    "[log] [Physics::Module] Integration Version: 1.0.0\n",
+    "[log] [Physics::Module] Threading Mode: Single-Threaded\n",
+    "[warning] <b>[App UI]</b> Unable to find an AppUISettings instance, creating a default one...\n",
+    "[log] Input Manager initialize...\n",
+    "[log] Input System initialize...\n",
+    "[log] UnloadTime: 1.600000 ms\n",
+    "[warning] Manual synchronization of Unity Application.persistentDataPath via JS_FileSystem_Sync() is deprecated and will be later removed in a future Unity version. The persistent data directory will be automatically synchronized instead on file modification. Pass config.autoSyncPersistentDataPath = true; to configuration in createUnityInstance() to opt in to the new behavior.",
+    "[warning] [.WebGL-0x26ec009dbe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x26ec009dbe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x26ec009dbe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x26ec009dbe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+    "[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+    "[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+    "[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+    "[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+    "[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+    "[warning] Shader 'Hidden/Universal Render Pipeline/Edge Adaptive Spatial Upsampling' is not supported or has been stripped from the build (in 'Blit FSR Upscaling'). PostProcessing render passes will not execute.\n",
+    "[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+    "[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+    "[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+    "[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.c
