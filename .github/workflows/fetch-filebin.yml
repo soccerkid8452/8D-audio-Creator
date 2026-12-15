@@ -1,0 +1,92 @@
+name: Fetch Filebin files
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/fetch-filebin.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download files from Filebin
+        env:
+          BIN: "0vxhzpwbhf9m95k5"
+        run: |
+          set -euxo pipefail
+          echo "Priming Filebin verification cookie..."
+          curl -s -c cookies.txt -b cookies.txt "https://filebin.net/${BIN}/Web.loader.js" -o prime.html || true
+          echo "Prime response type: $(file prime.html || true)"
+          echo "Cookies after prime:"
+          cat cookies.txt || true
+          head -c 500 prime.html || true
+          echo ""
+
+          for f in index-readable.html Web.data Web.framework.js Web.loader.js Web.wasm; do
+            echo "=== Downloading $f ==="
+            success=0
+            for attempt in 1 2 3 4 5; do
+              echo "Attempt $attempt for $f"
+              curl -L -b cookies.txt -c cookies.txt "https://filebin.net/${BIN}/${f}" -o "$f"
+              ls -lh "$f" || true
+              echo "File type: $(file "$f" || true)"
+              # Detect Filebin verification / warning page (HTML containing these strings)
+              if grep -q "Proceed to download" "$f" 2>/dev/null || grep -q "Heads up" "$f" 2>/dev/null; then
+                echo "Got Filebin verification page for $f, retrying with cookie..."
+                sleep 2
+                continue
+              fi
+              # Also treat a tiny HTML file for non-HTML files as warning page
+              if [ "$f" != "index-readable.html" ] && file "$f" | grep -q "HTML document"; then
+                echo "Got HTML page instead of $f, retrying..."
+                sleep 2
+                continue
+              fi
+              success=1
+              break
+            done
+            if [ "$success" != "1" ]; then
+              echo "FAILED to download $f after retries"
+              ls -lh "$f" || true
+              file "$f" || true
+              head -c 1000 "$f" || true
+              exit 1
+            fi
+            echo "Downloaded $f OK: $(ls -lh "$f")"
+          done
+
+          echo "=== All downloads done ==="
+          ls -lh
+          file index-readable.html Web.data Web.framework.js Web.loader.js Web.wasm || true
+
+          echo "=== Fetching checksums from Filebin ==="
+          curl -s -b cookies.txt "https://filebin.net/sha256/${BIN}" -o checksums.txt || true
+          cat checksums.txt || true
+          echo "=== Verifying checksums (if format matches sha256sum) ==="
+          if [ -s checksums.txt ]; then
+            sha256sum -c checksums.txt || echo "Checksum verification output above - check manually (format may differ)"
+          fi
+
+          echo "=== SHA256 of downloaded files ==="
+          sha256sum index-readable.html Web.data Web.framework.js Web.loader.js Web.wasm
+
+      - name: Commit and push files
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index-readable.html Web.data Web.framework.js Web.loader.js Web.wasm
+          git status
+          git diff --cached --stat
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Add Unity WebGL game files from Filebin (0vxhzpwbhf9m95k5)"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
