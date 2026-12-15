@@ -1,5 +1,5 @@
 {
-  "url": "https://soccerkid8452.github.io/SHANES-GAME/",
+  "url": "https://soccerkid8452.github.io/SHANES-GAME/?visual=latest",
   "http_status": 200,
   "canvas_rect": {
     "x": 160,
@@ -7,6 +7,13 @@
     "width": 960,
     "height": 600
   },
+  "game_data_responses": [
+    {
+      "status": 200,
+      "url": "https://soccerkid8452.github.io/SHANES-GAME/extracted/Web.data",
+      "content_length": "31823291"
+    }
+  ],
   "errors": [],
   "screenshot_files": [
     "browser-test/output/01-menu.png",
