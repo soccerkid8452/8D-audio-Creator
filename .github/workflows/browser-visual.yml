@@ -2,6 +2,12 @@ name: Browser visual check
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - arena/2e19a8e2-shanes-game
+    paths:
+      - ".github/workflows/browser-visual.yml"
+      - "browser-test/visual_check.py"
 
 permissions:
   contents: read
