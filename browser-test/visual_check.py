@@ -22,6 +22,9 @@ async def main():
             device_scale_factor=1,
             user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36",
         )
+        # Let the Pages deployment kicked off by the asset commit finish before navigating.
+        print("Waiting for Pages deployment to settle...")
+        await page.wait_for_timeout(60000)
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.on("requestfailed", lambda req: errors.append(f"request failed: {req.url} {req.failure}"))
         page.on("response", lambda resp: game_data_responses.append({
