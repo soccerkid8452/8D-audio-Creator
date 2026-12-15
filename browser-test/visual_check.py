@@ -4,12 +4,13 @@ import json
 from pathlib import Path
 from playwright.async_api import async_playwright
 
-URL = "https://soccerkid8452.github.io/SHANES-GAME/"
+URL = "https://soccerkid8452.github.io/SHANES-GAME/?visual=latest"
 OUT = Path("browser-test/output")
 OUT.mkdir(parents=True, exist_ok=True)
 
 async def main():
     errors = []
+    game_data_responses = []
     async with async_playwright() as p:
         browser = await p.chromium.launch(
             headless=True,
@@ -23,6 +24,11 @@ async def main():
         )
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.on("requestfailed", lambda req: errors.append(f"request failed: {req.url} {req.failure}"))
+        page.on("response", lambda resp: game_data_responses.append({
+            "status": resp.status,
+            "url": resp.url,
+            "content_length": resp.headers.get("content-length"),
+        }) if "/extracted/Web.data" in resp.url else None)
         response = await page.goto(URL, wait_until="domcontentloaded", timeout=90000)
         print("Page response:", response.status if response else None)
         await page.wait_for_function(
@@ -58,6 +64,7 @@ async def main():
             "url": URL,
             "http_status": response.status if response else None,
             "canvas_rect": rect,
+            "game_data_responses": game_data_responses,
             "errors": errors,
             "screenshot_files": [str(x) for x in sorted(OUT.glob("*.png"))],
         }
