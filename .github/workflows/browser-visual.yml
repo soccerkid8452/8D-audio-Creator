@@ -1,0 +1,31 @@
+name: Browser visual check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Open game and capture menu plus gameplay
+        run: python browser-test/visual_check.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rider-game-browser-screenshots
+          path: browser-test/output/
+          if-no-files-found: error
+          retention-days: 7
