@@ -11,28 +11,32 @@ on:
   workflow_dispatch:
 
 permissions:
+  contents: read
   pages: write
   id-token: write
-  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
 
 jobs:
-  configure-pages:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Point GitHub Pages at main and rebuild
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set +e -uo pipefail
-          note() { echo "::error title=pages-debug::$1"; echo "DEBUG: $1"; }
-          note "1 GET pages: $(gh api "repos/${GITHUB_REPOSITORY}/pages" 2>&1 | tr '\n' ' ' | cut -c1-220)"
-          out=$(printf '{"source":{"branch":"main","path":"/"}}' | gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" --input - 2>&1)
-          rc=$?
-          note "2 PUT source rc=${rc}: $(echo "$out" | tr '\n' ' ' | cut -c1-220)"
-          out=$(gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow 2>&1)
-          rc=$?
-          note "3 PUT build_type rc=${rc}: $(echo "$out" | tr '\n' ' ' | cut -c1-220)"
-          out=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" 2>&1)
-          rc=$?
-          note "4 POST build rc=${rc}: $(echo "$out" | tr '\n' ' ' | cut -c1-220)"
-          exit 0
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
