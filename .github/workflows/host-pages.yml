@@ -1,0 +1,30 @@
+name: Host site on GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+      - arena/13fb076a-shanes-game
+    paths:
+      - "index.html"
+      - ".github/workflows/host-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  pages: write
+  contents: read
+
+jobs:
+  configure-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Point GitHub Pages at main and rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euxo pipefail
+          echo '{"source":{"branch":"main","path":"/"}}' \
+            | gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" --input -
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || true
+          sleep 10
+          gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '{status, source, html_url}'
