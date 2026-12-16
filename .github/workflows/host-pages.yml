@@ -22,9 +22,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euxo pipefail
-          echo '{"source":{"branch":"main","path":"/"}}' \
-            | gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" --input -
-          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || true
-          sleep 10
-          gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '{status, source, html_url}'
+          set -uo pipefail
+          report() { echo "::error title=pages-debug::$1"; }
+          echo "== current pages config =="
+          current=$(gh api "repos/${GITHUB_REPOSITORY}/pages" 2>&1) || report "GET failed: ${current}"
+          report "before: $(echo "$current" | tr '\n' ' ' | tr -d '\r')"
+          echo "== updating source to main =="
+          out=$(echo '{"source":{"branch":"main","path":"/"}}' | gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" --input - 2>&1)
+          rc=$?
+          report "PUT rc=${rc}: $(echo "$out" | tr '\n' ' ' | tr -d '\r')"
+          if [ "$rc" = "0" ]; then
+            out2=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" 2>&1) || true
+            report "POST build: $(echo "$out2" | tr '\n' ' ' | tr -d '\r')"
+          fi
+          exit 0
