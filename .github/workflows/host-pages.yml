@@ -12,6 +12,7 @@ on:
 
 permissions:
   pages: write
+  id-token: write
   contents: read
 
 jobs:
@@ -22,17 +23,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -uo pipefail
-          report() { echo "::error title=pages-debug::$1"; }
-          echo "== current pages config =="
-          current=$(gh api "repos/${GITHUB_REPOSITORY}/pages" 2>&1) || report "GET failed: ${current}"
-          report "before: $(echo "$current" | tr '\n' ' ' | tr -d '\r')"
-          echo "== updating source to main =="
-          out=$(echo '{"source":{"branch":"main","path":"/"}}' | gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" --input - 2>&1)
+          set +e -uo pipefail
+          note() { echo "::error title=pages-debug::$1"; echo "DEBUG: $1"; }
+          note "1 GET pages: $(gh api "repos/${GITHUB_REPOSITORY}/pages" 2>&1 | tr '\n' ' ' | cut -c1-220)"
+          out=$(printf '{"source":{"branch":"main","path":"/"}}' | gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" --input - 2>&1)
           rc=$?
-          report "PUT rc=${rc}: $(echo "$out" | tr '\n' ' ' | tr -d '\r')"
-          if [ "$rc" = "0" ]; then
-            out2=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" 2>&1) || true
-            report "POST build: $(echo "$out2" | tr '\n' ' ' | tr -d '\r')"
-          fi
+          note "2 PUT source rc=${rc}: $(echo "$out" | tr '\n' ' ' | cut -c1-220)"
+          out=$(gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow 2>&1)
+          rc=$?
+          note "3 PUT build_type rc=${rc}: $(echo "$out" | tr '\n' ' ' | cut -c1-220)"
+          out=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" 2>&1)
+          rc=$?
+          note "4 POST build rc=${rc}: $(echo "$out" | tr '\n' ' ' | cut -c1-220)"
           exit 0
