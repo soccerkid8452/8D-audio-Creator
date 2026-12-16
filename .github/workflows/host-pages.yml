@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - arena/13fb076a-shanes-game
     paths:
       - "index.html"
       - ".github/workflows/host-pages.yml"
