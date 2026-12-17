@@ -6,6 +6,11 @@ on:
       - main
     paths:
       - "index.html"
+      - "scene.bundle.js"
+      - "package.json"
+      - "package-lock.json"
+      - ".gitignore"
+      - "src/**"
       - ".github/workflows/host-pages.yml"
   workflow_dispatch:
 
@@ -28,13 +33,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build igloo scene bundle
+        run: npm ci && npm run build
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
+
+      - name: Prepare site artifact
+        run: mkdir -p dist && cp index.html scene.bundle.js dist/
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
 
       - name: Deploy to GitHub Pages
         id: deployment
